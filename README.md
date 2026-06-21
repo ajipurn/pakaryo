@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pakaryo
 
-## Getting Started
+**Analisis kecocokan CV dengan lowongan kerja, ditenagai AI.** Tempel/unggah CV + deskripsi
+lowongan → skor kecocokan beserta penjelasan kesenjangannya. Indonesian-first, open source.
 
-First, run the development server:
+- 🔒 **CV kamu tidak pernah disimpan.** Stateless — tanpa akun, tanpa database.
+- 🧮 **Skor yang bisa dijelaskan.** Rubrik tetap (Keahlian 40 / Pengalaman 35 / Pendidikan 10 / ATS 15), `temperature=0`, bobot dihitung sistem.
+- 🔑 **BYOK.** Kuota demo gratis habis? Pakai API key sendiri (Gemini / Claude / OpenAI). Key hanya dipakai untuk satu permintaan, tidak pernah disimpan/di-log di server.
+
+## Jalankan lokal
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # isi GEMINI_API_KEY
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`GEMINI_API_KEY` dari [Google AI Studio](https://aistudio.google.com/apikey) (ada free tier).
+Tanpa Upstash env, rate limit dimatikan (cocok untuk lokal/self-host).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Konfigurasi (env)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variabel | Guna |
+|----------|------|
+| `GEMINI_API_KEY` | Key host default (provider Gemini). |
+| `LLM_PROVIDER` / `LLM_MODEL` | Ganti provider/model host default (`google`\|`anthropic`\|`openai`). |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Key host bila pakai provider tsb. |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | Aktifkan abuse guard (per-IP + cap harian global). |
+| `RATE_LIMIT_PER_IP` / `RATE_LIMIT_GLOBAL_DAILY` | Batas (default 5 / 500). |
 
-## Learn More
+## Cara kerja
 
-To learn more about Next.js, take a look at the following resources:
+```
+CV (PDF→teks di browser | tempel) + lowongan
+  → cek ukuran + rate limit (IP + cap global)
+  → AI SDK generateObject(rubrik, temperature 0)   [host key → kuota habis: prompt BYOK]
+  → skor keseluruhan + 4 dimensi + kesenjangan + ringkasan
+  → salin / cetak.  tidak ada yang disimpan.
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+PDF diekstrak di browser (`unpdf`) sehingga file mentah tidak pernah ke server. PDF hasil scan
+(tanpa lapisan teks) → tempel teks manual.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Deploy
 
-## Deploy on Vercel
+Vercel (rekomendasi): import repo, set env di atas. Provider-agnostic via
+[Vercel AI SDK](https://sdk.vercel.ai/).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Stack
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js · TypeScript · Tailwind + shadcn/ui · Vercel AI SDK (`generateObject` + Zod) ·
+Upstash (rate limit) · unpdf.
+
+## Belum dibuat (v2)
+
+Streaming hasil · akun & riwayat · link berbagi · PDF via vision model · rewrite bullet CV.
+
+## Lisensi
+
+[AGPL-3.0](LICENSE). Meng-host versi modifikasi → wajib membuka perubahanmu.
