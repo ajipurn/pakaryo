@@ -11,7 +11,7 @@ import { extractText, UnsupportedFileError } from "@/lib/extract";
 import { MAX_CHARS } from "@/lib/validate";
 import { CvForm } from "@/components/cv-form";
 import { ResultView } from "@/components/result-view";
-import { SkeletonResult } from "@/components/skeleton-result";
+import { ScanLoader } from "@/components/scan-loader";
 import { ByokDialog } from "@/components/byok-dialog";
 
 function Chip({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
@@ -176,7 +176,7 @@ export default function Home() {
         )}
 
         {loading ? (
-          <SkeletonResult />
+          <ScanLoader />
         ) : result ? (
           <ResultView result={result} onReset={() => setResult(null)} />
         ) : (
