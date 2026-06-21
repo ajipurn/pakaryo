@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
 import { ShieldCheck, Sparkles, KeyRound, type LucideIcon } from "lucide-react";
+import { useGsap } from "@/lib/use-gsap";
 import type { Provider } from "@/lib/llm";
 import type { AnalysisResult } from "@/lib/schema";
 import { extractText, UnsupportedFileError } from "@/lib/extract";
@@ -40,6 +42,17 @@ export default function Home() {
   const [byok, setByok] = useState<Byok | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [reason, setReason] = useState("manual");
+  const heroRef = useRef<HTMLElement>(null);
+
+  useGsap(() => {
+    gsap.from("[data-hero]", {
+      y: 16,
+      opacity: 0,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: "power2.out",
+    });
+  }, heroRef);
 
   useEffect(() => {
     try {
@@ -133,8 +146,9 @@ export default function Home() {
       <div className="pakaryo-hero pointer-events-none absolute inset-x-0 top-0 h-80 print:hidden" />
 
       <main className="relative mx-auto w-full max-w-2xl px-4 py-12 sm:py-16">
-        <header className="mb-10 flex flex-col items-center text-center print:mb-6">
+        <header ref={heroRef} className="mb-10 flex flex-col items-center text-center print:mb-6">
           <Image
+            data-hero
             src="/pakaryo.png"
             alt="Pakaryo"
             width={76}
@@ -142,11 +156,13 @@ export default function Home() {
             priority
             className="mb-4 drop-shadow-sm"
           />
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Pakaryo</h1>
-          <p className="mt-2 max-w-md text-balance text-muted-foreground">
+          <h1 data-hero className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Pakaryo
+          </h1>
+          <p data-hero className="mt-2 max-w-md text-balance text-muted-foreground">
             Unggah CV, sebut posisi incaran — dapat skor kecocokan yang transparan, ditenagai AI.
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2 print:hidden">
+          <div data-hero className="mt-5 flex flex-wrap justify-center gap-2 print:hidden">
             <Chip icon={ShieldCheck}>CV tidak disimpan</Chip>
             <Chip icon={Sparkles}>Skor bisa dijelaskan</Chip>
             <Chip icon={KeyRound}>Pakai key sendiri</Chip>

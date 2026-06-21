@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
+import gsap from "gsap";
 import { UploadCloud, FileText, X, Sparkles, Loader2, Plus } from "lucide-react";
+import { useGsap } from "@/lib/use-gsap";
 import { ACCEPT, fileKind } from "@/lib/extract";
 import { MAX_CHARS, MAX_ROLE_CHARS } from "@/lib/validate";
 import { Card, CardContent } from "@/components/ui/card";
@@ -47,6 +49,16 @@ export function CvForm({
   const [fileErr, setFileErr] = useState("");
   const [showDesc, setShowDesc] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  useGsap(() => {
+    gsap.from(cardRef.current, { y: 14, opacity: 0, duration: 0.5, ease: "power2.out" });
+  }, cardRef);
+
+  useGsap(() => {
+    if (!file) return;
+    gsap.from("[data-filechip]", { scale: 0.96, opacity: 0, duration: 0.35, ease: "back.out(1.6)" });
+  }, cardRef, [file]);
 
   function pick(f: File | undefined) {
     if (!f) return;
@@ -61,13 +73,14 @@ export function CvForm({
   const canSubmit = file && jobRole.trim() && !loading;
 
   return (
-    <Card className="border-border/70 shadow-sm">
-      <CardContent className="space-y-7 p-6 sm:p-8">
+    <div ref={cardRef}>
+      <Card className="border-border/70 shadow-sm">
+        <CardContent className="space-y-7 p-6 sm:p-8">
         {/* Upload */}
         <div className="space-y-2.5">
           <Label className="text-sm font-semibold">CV kamu</Label>
           {file ? (
-            <div className="flex items-center gap-3 rounded-2xl border bg-muted/40 p-4">
+            <div data-filechip className="flex items-center gap-3 rounded-2xl border bg-muted/40 p-4">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <FileText className="size-5" />
               </span>
@@ -193,6 +206,7 @@ export function CvForm({
           </p>
         </div>
       </CardContent>
-    </Card>
+      </Card>
+    </div>
   );
 }

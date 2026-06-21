@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import gsap from "gsap";
 import { Copy, Check, Printer, RotateCcw, ListChecks, Lightbulb } from "lucide-react";
+import { useGsap } from "@/lib/use-gsap";
 import type { AnalysisResult } from "@/lib/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +21,8 @@ function DimensionBar({ label, weight, score }: { label: string; weight: number;
       </div>
       <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted">
         <div
-          className={`h-full rounded-full ${scoreColor(score)} bg-current transition-[width] duration-700`}
+          data-bar
+          className={`h-full rounded-full ${scoreColor(score)} bg-current`}
           style={{ width: `${score}%` }}
         />
       </div>
@@ -29,6 +32,12 @@ function DimensionBar({ label, weight, score }: { label: string; weight: number;
 
 export function ResultView({ result, onReset }: { result: AnalysisResult; onReset: () => void }) {
   const [copied, setCopied] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useGsap(() => {
+    gsap.from("[data-card]", { y: 18, opacity: 0, duration: 0.5, stagger: 0.1, ease: "power2.out" });
+    gsap.from("[data-bar]", { width: 0, duration: 0.9, stagger: 0.08, ease: "power2.out", delay: 0.25 });
+  }, rootRef);
 
   async function copyReport() {
     const lines = [
@@ -47,7 +56,7 @@ export function ResultView({ result, onReset }: { result: AnalysisResult; onRese
   }
 
   return (
-    <div className="space-y-5">
+    <div ref={rootRef} className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <h2 className="text-xl font-semibold">Hasil Analisis</h2>
         <div className="flex gap-2">
@@ -64,7 +73,7 @@ export function ResultView({ result, onReset }: { result: AnalysisResult; onRese
         </div>
       </div>
 
-      <Card className="overflow-hidden shadow-sm">
+      <Card data-card className="overflow-hidden shadow-sm">
         <CardContent className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
           <ScoreRing value={result.overallScore} />
           <div className="flex-1 text-center sm:text-left">
@@ -76,7 +85,7 @@ export function ResultView({ result, onReset }: { result: AnalysisResult; onRese
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm">
+      <Card data-card className="shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <ListChecks className="size-4 text-primary" /> Rincian Dimensi
@@ -114,7 +123,7 @@ export function ResultView({ result, onReset }: { result: AnalysisResult; onRese
         </CardContent>
       </Card>
 
-      <Card className="shadow-sm">
+      <Card data-card className="shadow-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Lightbulb className="size-4 text-primary" /> Kesenjangan Utama
