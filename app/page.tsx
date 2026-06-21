@@ -5,6 +5,8 @@ import Image from "next/image";
 import { ShieldCheck, Sparkles, KeyRound, type LucideIcon } from "lucide-react";
 import type { Provider } from "@/lib/llm";
 import type { AnalysisResult } from "@/lib/schema";
+import { extractText, UnsupportedFileError } from "@/lib/extract";
+import { MAX_CHARS } from "@/lib/validate";
 import { CvForm } from "@/components/cv-form";
 import { ResultView } from "@/components/result-view";
 import { SkeletonResult } from "@/components/skeleton-result";
@@ -29,8 +31,9 @@ const PROVIDER_LABEL: Record<Provider, string> = {
 };
 
 export default function Home() {
-  const [cvText, setCvText] = useState("");
-  const [jobText, setJobText] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [jobRole, setJobRole] = useState("");
+  const [jobDescription, setJobDescription] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AnalysisResult | null>(null);
   const [error, setError] = useState("");
@@ -50,17 +53,39 @@ export default function Home() {
   }, []);
 
   async function analyze(useKey?: Byok | null) {
+    if (!file || !jobRole.trim()) return;
     const key = useKey === undefined ? byok : useKey;
     setLoading(true);
     setError("");
     setResult(null);
+
+    // Extract CV text from the file at submit time (in the browser).
+    let cvText: string;
+    try {
+      cvText = await extractText(file);
+    } catch (e) {
+      setLoading(false);
+      setError(
+        e instanceof UnsupportedFileError
+          ? "Format file harus PDF atau DOCX."
+          : "Gagal membaca file. Coba file lain.",
+      );
+      return;
+    }
+    if (!cvText) {
+      setLoading(false);
+      setError("File tidak ada teksnya (mungkin hasil scan). Coba file lain.");
+      return;
+    }
+
     try {
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          cvText,
-          jobText,
+          cvText: cvText.slice(0, MAX_CHARS),
+          jobRole,
+          jobDescription: jobDescription.trim() || undefined,
           ...(key ? { provider: key.provider, apiKey: key.apiKey } : {}),
         }),
       });
@@ -107,7 +132,7 @@ export default function Home() {
     <div className="relative min-h-full">
       <div className="pakaryo-hero pointer-events-none absolute inset-x-0 top-0 h-80 print:hidden" />
 
-      <main className="relative mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
+      <main className="relative mx-auto w-full max-w-2xl px-4 py-12 sm:py-16">
         <header className="mb-10 flex flex-col items-center text-center print:mb-6">
           <Image
             src="/pakaryo.png"
@@ -119,7 +144,7 @@ export default function Home() {
           />
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Pakaryo</h1>
           <p className="mt-2 max-w-md text-balance text-muted-foreground">
-            Cek seberapa cocok CV kamu dengan lowongan incaran — skor transparan, ditenagai AI.
+            Unggah CV, sebut posisi incaran — dapat skor kecocokan yang transparan, ditenagai AI.
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2 print:hidden">
             <Chip icon={ShieldCheck}>CV tidak disimpan</Chip>
@@ -140,10 +165,12 @@ export default function Home() {
           <ResultView result={result} onReset={() => setResult(null)} />
         ) : (
           <CvForm
-            cvText={cvText}
-            setCvText={setCvText}
-            jobText={jobText}
-            setJobText={setJobText}
+            file={file}
+            setFile={setFile}
+            jobRole={jobRole}
+            setJobRole={setJobRole}
+            jobDescription={jobDescription}
+            setJobDescription={setJobDescription}
             onAnalyze={() => analyze()}
             loading={loading}
             byokActive={!!byok}

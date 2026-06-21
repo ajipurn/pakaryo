@@ -11,7 +11,9 @@ free hosted demo.
 - **User:** the job candidate (not recruiters).
 - **Core output:** a job-match score with an explanation of the gaps — *why* the number is
   what it is, and what to fix.
-- **Inputs:** the candidate's CV + a target job posting.
+- **Inputs:** the candidate's CV **file (PDF or DOCX)** + a **target role** (required) +
+  an optional job description. With no description, the AI infers typical requirements for
+  the role.
 - **Promise:** trustworthy, explainable score. We never store your CV.
 
 ## Scoring
@@ -41,10 +43,11 @@ free hosted demo.
 
 ## Inputs / parsing
 
-- **CV:** PDF upload, text-layer extraction (`pdf-parse`). If extraction is empty/garbage →
-  fall back to "paste text instead". No OCR, no vision model in v1.
-- **Job ad:** paste text.
-- **Size guard:** reject oversized CV / job-ad payloads to cap token spend.
+- **CV:** **file upload only** (PDF or DOCX), no paste. Text is extracted **in the browser
+  at submit time** — PDF via `unpdf`, DOCX via `mammoth` — so the raw file never reaches the
+  server. Empty extraction (e.g. scanned PDF) → ask for another file. No OCR / vision in v1.
+- **Job target:** a short **role** field (required) + an optional **description** textarea.
+- **Size guard:** reject oversized CV/description payloads + cap role length to limit tokens.
 
 ## Stack
 
@@ -101,7 +104,9 @@ free hosted demo.
 ## Data flow
 
 ```
-CV (PDF→text | paste) + job ad
+CV file (PDF/DOCX) + role (required) + description (optional)
+  → on submit: extract CV text in browser (unpdf / mammoth)
+  → POST {cvText, jobRole, jobDescription?}
   → size guard + IP/global rate check
   → AI SDK generateObject(rubric schema, temp=0)
      [host Gemini key → on quota: BYOK prompt → retry with user key]

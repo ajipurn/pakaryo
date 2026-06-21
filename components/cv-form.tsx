@@ -1,22 +1,28 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Briefcase, Upload, Sparkles, Loader2 } from "lucide-react";
-import { extractPdfText } from "@/lib/pdf";
-import { MAX_CHARS } from "@/lib/validate";
+import { UploadCloud, FileText, X, Sparkles, Loader2, Plus } from "lucide-react";
+import { ACCEPT, fileKind } from "@/lib/extract";
+import { MAX_CHARS, MAX_ROLE_CHARS } from "@/lib/validate";
 import { Card, CardContent } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
-type PdfStatus = "idle" | "extracting" | "done" | "empty" | "error";
+function humanSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
 
 export function CvForm({
-  cvText,
-  setCvText,
-  jobText,
-  setJobText,
+  file,
+  setFile,
+  jobRole,
+  setJobRole,
+  jobDescription,
+  setJobDescription,
   onAnalyze,
   loading,
   byokActive,
@@ -24,10 +30,12 @@ export function CvForm({
   onUseOwnKey,
   onClearKey,
 }: {
-  cvText: string;
-  setCvText: (v: string) => void;
-  jobText: string;
-  setJobText: (v: string) => void;
+  file: File | null;
+  setFile: (f: File | null) => void;
+  jobRole: string;
+  setJobRole: (v: string) => void;
+  jobDescription: string;
+  setJobDescription: (v: string) => void;
   onAnalyze: () => void;
   loading: boolean;
   byokActive: boolean;
@@ -35,111 +43,130 @@ export function CvForm({
   onUseOwnKey: () => void;
   onClearKey: () => void;
 }) {
-  const [pdf, setPdf] = useState<PdfStatus>("idle");
-  const [tab, setTab] = useState("paste");
-  const fileRef = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  const [fileErr, setFileErr] = useState("");
+  const [showDesc, setShowDesc] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setPdf("extracting");
-    try {
-      const text = await extractPdfText(file);
-      if (!text) {
-        setPdf("empty");
-        return;
-      }
-      setCvText(text.slice(0, MAX_CHARS));
-      setPdf("done");
-      setTab("paste");
-    } catch {
-      setPdf("error");
+  function pick(f: File | undefined) {
+    if (!f) return;
+    if (!fileKind(f)) {
+      setFileErr("Format harus PDF atau DOCX.");
+      return;
     }
+    setFileErr("");
+    setFile(f);
   }
 
-  const canSubmit = cvText.trim() && jobText.trim() && !loading;
+  const canSubmit = file && jobRole.trim() && !loading;
 
   return (
-    <Card className="shadow-sm">
+    <Card className="border-border/70 shadow-sm">
       <CardContent className="space-y-7 p-6 sm:p-8">
+        {/* Upload */}
         <div className="space-y-2.5">
-          <Label className="flex items-center gap-2 text-sm font-semibold">
-            <FileText className="size-4 text-primary" /> CV kamu
-          </Label>
-          <Tabs value={tab} onValueChange={setTab}>
-            <TabsList>
-              <TabsTrigger value="paste">Tempel teks</TabsTrigger>
-              <TabsTrigger value="upload">Unggah PDF</TabsTrigger>
-            </TabsList>
-            <TabsContent value="paste">
-              <Textarea
-                placeholder="Tempel isi CV kamu di sini…"
-                className="min-h-48 resize-y"
-                maxLength={MAX_CHARS}
-                value={cvText}
-                onChange={(e) => setCvText(e.target.value)}
-              />
-              <p className="mt-1 text-right text-xs text-muted-foreground">
-                {cvText.length.toLocaleString("id")}/{MAX_CHARS.toLocaleString("id")}
-              </p>
-            </TabsContent>
-            <TabsContent value="upload">
+          <Label className="text-sm font-semibold">CV kamu</Label>
+          {file ? (
+            <div className="flex items-center gap-3 rounded-2xl border bg-muted/40 p-4">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <FileText className="size-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{file.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {fileKind(file)?.toUpperCase()} · {humanSize(file.size)}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => fileRef.current?.click()}
-                className="flex w-full flex-col items-center gap-2 rounded-xl border border-dashed bg-muted/30 px-6 py-10 text-center transition-colors hover:border-primary/50 hover:bg-muted/60"
+                onClick={() => setFile(null)}
+                className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Hapus file"
               >
-                <Upload className="size-6 text-primary" />
-                <span className="text-sm font-medium">Klik untuk pilih file PDF</span>
-                <span className="text-xs text-muted-foreground">
-                  Teks diekstrak di browser — file tidak diunggah ke server.
-                </span>
+                <X className="size-4" />
               </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="application/pdf"
-                className="hidden"
-                onChange={onFile}
-              />
-              {pdf === "extracting" && (
-                <p className="mt-2 text-sm text-muted-foreground">Membaca PDF…</p>
-              )}
-              {pdf === "done" && (
-                <p className="mt-2 text-sm text-emerald-600">
-                  Teks terbaca ({cvText.length.toLocaleString("id")} karakter). Cek di tab “Tempel teks”.
-                </p>
-              )}
-              {pdf === "empty" && (
-                <p className="mt-2 text-sm text-amber-600">
-                  Tidak ada teks terbaca (PDF hasil scan/gambar). Tempel teks CV secara manual.
-                </p>
-              )}
-              {pdf === "error" && (
-                <p className="mt-2 text-sm text-rose-600">
-                  Gagal membaca PDF. Coba tempel teks manual.
-                </p>
-              )}
-            </TabsContent>
-          </Tabs>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                pick(e.dataTransfer.files?.[0]);
+              }}
+              className={`flex w-full flex-col items-center gap-2.5 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
+                dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40"
+              }`}
+            >
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <UploadCloud className="size-6" />
+              </span>
+              <span className="text-sm font-medium">Tarik & lepas, atau klik untuk pilih file</span>
+              <span className="text-xs text-muted-foreground">
+                PDF atau DOCX · diproses di browser, tidak diunggah ke server
+              </span>
+            </button>
+          )}
+          <input
+            ref={inputRef}
+            type="file"
+            accept={ACCEPT}
+            className="hidden"
+            onChange={(e) => pick(e.target.files?.[0])}
+          />
+          {fileErr && <p className="text-sm text-rose-600">{fileErr}</p>}
         </div>
 
+        {/* Role target */}
         <div className="space-y-2.5">
-          <Label htmlFor="job" className="flex items-center gap-2 text-sm font-semibold">
-            <Briefcase className="size-4 text-primary" /> Deskripsi lowongan
+          <Label htmlFor="role" className="text-sm font-semibold">
+            Posisi yang dituju
           </Label>
-          <Textarea
-            id="job"
-            placeholder="Tempel deskripsi lowongan / job posting…"
-            className="min-h-40 resize-y"
-            maxLength={MAX_CHARS}
-            value={jobText}
-            onChange={(e) => setJobText(e.target.value)}
+          <Input
+            id="role"
+            placeholder="Contoh: Frontend Engineer, Data Analyst, Product Manager…"
+            maxLength={MAX_ROLE_CHARS}
+            value={jobRole}
+            onChange={(e) => setJobRole(e.target.value)}
+            className="h-11"
           />
         </div>
 
-        <div className="space-y-3">
-          <Button size="lg" className="w-full" disabled={!canSubmit} onClick={onAnalyze}>
+        {/* Optional description */}
+        {showDesc ? (
+          <div className="space-y-2.5">
+            <Label htmlFor="desc" className="text-sm font-semibold">
+              Deskripsi lowongan{" "}
+              <span className="font-normal text-muted-foreground">(opsional)</span>
+            </Label>
+            <Textarea
+              id="desc"
+              placeholder="Tempel deskripsi lowongan untuk hasil yang lebih akurat…"
+              className="min-h-32 resize-y"
+              maxLength={MAX_CHARS}
+              value={jobDescription}
+              onChange={(e) => setJobDescription(e.target.value)}
+            />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setShowDesc(true)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            <Plus className="size-4" /> Tambah deskripsi lowongan (opsional)
+          </button>
+        )}
+
+        {/* Submit */}
+        <div className="space-y-3 pt-1">
+          <Button size="lg" className="h-12 w-full text-base" disabled={!canSubmit} onClick={onAnalyze}>
             {loading ? (
               <>
                 <Loader2 className="size-4 animate-spin" /> Menganalisis…

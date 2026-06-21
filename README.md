@@ -1,7 +1,7 @@
 # Pakaryo
 
-**Analisis kecocokan CV dengan lowongan kerja, ditenagai AI.** Tempel/unggah CV + deskripsi
-lowongan → skor kecocokan beserta penjelasan kesenjangannya. Indonesian-first, open source.
+**Analisis kecocokan CV dengan posisi incaran, ditenagai AI.** Unggah CV (PDF/DOCX) + posisi
+target → skor kecocokan beserta penjelasan kesenjangannya. Indonesian-first, open source.
 
 - 🔒 **CV kamu tidak pernah disimpan.** Stateless — tanpa akun, tanpa database.
 - 🧮 **Skor yang bisa dijelaskan.** Rubrik tetap (Keahlian 40 / Pengalaman 35 / Pendidikan 10 / ATS 15), `temperature=0`, bobot dihitung sistem.
@@ -31,15 +31,17 @@ Tanpa Upstash env, rate limit dimatikan (cocok untuk lokal/self-host).
 ## Cara kerja
 
 ```
-CV (PDF→teks di browser | tempel) + lowongan
+Unggah CV (PDF/DOCX) + posisi target (wajib) + deskripsi (opsional)
+  → saat submit: teks CV diekstrak di browser (unpdf / mammoth)
   → cek ukuran + rate limit (IP + cap global)
   → AI SDK generateObject(rubrik, temperature 0)   [host key → kuota habis: prompt BYOK]
   → skor keseluruhan + 4 dimensi + kesenjangan + ringkasan
   → salin / cetak.  tidak ada yang disimpan.
 ```
 
-PDF diekstrak di browser (`unpdf`) sehingga file mentah tidak pernah ke server. PDF hasil scan
-(tanpa lapisan teks) → tempel teks manual.
+CV diekstrak di browser (PDF `unpdf`, DOCX `mammoth`) sehingga file mentah tidak pernah ke
+server. PDF hasil scan (tanpa lapisan teks) → coba file lain. Tanpa deskripsi lowongan, AI
+memakai ekspektasi umum untuk posisi yang dituju.
 
 ## Deploy
 
@@ -48,8 +50,8 @@ Vercel (rekomendasi): import repo, set env di atas. Provider-agnostic via
 
 ## Stack
 
-Next.js · TypeScript · Tailwind + shadcn/ui · Vercel AI SDK (`generateObject` + Zod) ·
-Upstash (rate limit) · unpdf.
+Next.js · TypeScript · Plus Jakarta Sans · Tailwind + shadcn/ui · Vercel AI SDK
+(`generateObject` + Zod) · Upstash (rate limit) · unpdf (PDF) · mammoth (DOCX).
 
 ## Belum dibuat (v2)
 

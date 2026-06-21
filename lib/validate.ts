@@ -2,13 +2,20 @@ import type { Provider } from "./llm";
 
 /** Cap per field to stop token-drain abuse (spec Q11). */
 export const MAX_CHARS = 20000;
+export const MAX_ROLE_CHARS = 120;
 
 /** Returns an error message (Bahasa) or null when inputs are acceptable. */
-export function validateInputs(cvText: unknown, jobText: unknown): string | null {
-  if (typeof cvText !== "string" || !cvText.trim()) return "Teks CV kosong.";
-  if (typeof jobText !== "string" || !jobText.trim()) return "Deskripsi lowongan kosong.";
+export function validateInputs(
+  cvText: unknown,
+  jobRole: unknown,
+  jobDescription?: unknown,
+): string | null {
+  if (typeof cvText !== "string" || !cvText.trim()) return "Teks CV kosong atau gagal dibaca.";
+  if (typeof jobRole !== "string" || !jobRole.trim()) return "Posisi/role target wajib diisi.";
+  if (jobRole.length > MAX_ROLE_CHARS) return `Posisi terlalu panjang (maks ${MAX_ROLE_CHARS} karakter).`;
   if (cvText.length > MAX_CHARS) return `CV terlalu panjang (maks ${MAX_CHARS} karakter).`;
-  if (jobText.length > MAX_CHARS) return `Lowongan terlalu panjang (maks ${MAX_CHARS} karakter).`;
+  if (typeof jobDescription === "string" && jobDescription.length > MAX_CHARS)
+    return `Deskripsi terlalu panjang (maks ${MAX_CHARS} karakter).`;
   return null;
 }
 

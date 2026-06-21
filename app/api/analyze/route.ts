@@ -10,7 +10,8 @@ export const runtime = "nodejs";
 
 type Body = {
   cvText?: string;
-  jobText?: string;
+  jobRole?: string;
+  jobDescription?: string;
   provider?: Provider;
   apiKey?: string;
 };
@@ -33,9 +34,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Body tidak valid." }, { status: 400 });
   }
 
-  const { cvText, jobText, provider, apiKey } = body;
+  const { cvText, jobRole, jobDescription, provider, apiKey } = body;
 
-  const inputErr = validateInputs(cvText, jobText);
+  const inputErr = validateInputs(cvText, jobRole, jobDescription);
   if (inputErr) return NextResponse.json({ error: inputErr }, { status: 400 });
 
   const usingByok = !!apiKey;
@@ -65,7 +66,7 @@ export async function POST(req: Request) {
       model,
       schema: analysisSchema,
       system: SYSTEM_PROMPT,
-      prompt: buildUserPrompt(cvText!, jobText!),
+      prompt: buildUserPrompt(cvText!, jobRole!, jobDescription),
       temperature: 0,
     });
     return NextResponse.json({ result: buildResult(object) });
