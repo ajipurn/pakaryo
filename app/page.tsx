@@ -1,12 +1,23 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import { ShieldCheck, Sparkles, KeyRound, type LucideIcon } from "lucide-react";
 import type { Provider } from "@/lib/llm";
 import type { AnalysisResult } from "@/lib/schema";
 import { CvForm } from "@/components/cv-form";
 import { ResultView } from "@/components/result-view";
 import { SkeletonResult } from "@/components/skeleton-result";
 import { ByokDialog } from "@/components/byok-dialog";
+
+function Chip({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm">
+      <Icon className="size-3.5 text-primary" />
+      {children}
+    </span>
+  );
+}
 
 type Byok = { provider: Provider; apiKey: string };
 
@@ -93,45 +104,62 @@ export default function Home() {
   }
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
-      <header className="mb-8 print:mb-4">
-        <h1 className="text-2xl font-bold">Pakaryo</h1>
-        <p className="text-muted-foreground">
-          Analisis kecocokan CV dengan lowongan, ditenagai AI.
-        </p>
-      </header>
+    <div className="relative min-h-full">
+      <div className="pakaryo-hero pointer-events-none absolute inset-x-0 top-0 h-80 print:hidden" />
 
-      {error && (
-        <div className="mb-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">
-          {error}
-        </div>
-      )}
+      <main className="relative mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
+        <header className="mb-10 flex flex-col items-center text-center print:mb-6">
+          <Image
+            src="/pakaryo.png"
+            alt="Pakaryo"
+            width={76}
+            height={76}
+            priority
+            className="mb-4 drop-shadow-sm"
+          />
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Pakaryo</h1>
+          <p className="mt-2 max-w-md text-balance text-muted-foreground">
+            Cek seberapa cocok CV kamu dengan lowongan incaran — skor transparan, ditenagai AI.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2 print:hidden">
+            <Chip icon={ShieldCheck}>CV tidak disimpan</Chip>
+            <Chip icon={Sparkles}>Skor bisa dijelaskan</Chip>
+            <Chip icon={KeyRound}>Pakai key sendiri</Chip>
+          </div>
+        </header>
 
-      {loading ? (
-        <SkeletonResult />
-      ) : result ? (
-        <ResultView result={result} onReset={() => setResult(null)} />
-      ) : (
-        <CvForm
-          cvText={cvText}
-          setCvText={setCvText}
-          jobText={jobText}
-          setJobText={setJobText}
-          onAnalyze={() => analyze()}
-          loading={loading}
-          byokActive={!!byok}
-          byokLabel={byok ? PROVIDER_LABEL[byok.provider] : undefined}
-          onUseOwnKey={() => {
-            setReason("manual");
-            setDialogOpen(true);
-          }}
-          onClearKey={clearKey}
-        />
-      )}
+        {error && (
+          <div className="mb-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-700">
+            {error}
+          </div>
+        )}
 
-      <footer className="mt-12 text-center text-xs text-muted-foreground print:hidden">
-        CV kamu tidak pernah disimpan di server. Open source (AGPL-3.0).
-      </footer>
+        {loading ? (
+          <SkeletonResult />
+        ) : result ? (
+          <ResultView result={result} onReset={() => setResult(null)} />
+        ) : (
+          <CvForm
+            cvText={cvText}
+            setCvText={setCvText}
+            jobText={jobText}
+            setJobText={setJobText}
+            onAnalyze={() => analyze()}
+            loading={loading}
+            byokActive={!!byok}
+            byokLabel={byok ? PROVIDER_LABEL[byok.provider] : undefined}
+            onUseOwnKey={() => {
+              setReason("manual");
+              setDialogOpen(true);
+            }}
+            onClearKey={clearKey}
+          />
+        )}
+
+        <footer className="mt-14 text-center text-xs text-muted-foreground print:hidden">
+          CV kamu tidak pernah disimpan di server · Open source (AGPL-3.0)
+        </footer>
+      </main>
 
       <ByokDialog
         open={dialogOpen}
@@ -139,6 +167,6 @@ export default function Home() {
         reason={reason}
         onSubmit={submitKey}
       />
-    </main>
+    </div>
   );
 }
