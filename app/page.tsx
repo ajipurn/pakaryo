@@ -30,6 +30,8 @@ export default function Home() {
   useEffect(() => {
     try {
       const s = localStorage.getItem(LS_KEY);
+      // Load persisted key after mount (not in initializer) to avoid SSR hydration mismatch.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (s) setByok(JSON.parse(s));
     } catch {
       /* ignore corrupt storage */

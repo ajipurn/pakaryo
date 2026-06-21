@@ -10,9 +10,9 @@ lowongan → skor kecocokan beserta penjelasan kesenjangannya. Indonesian-first,
 ## Jalankan lokal
 
 ```bash
-npm install
+bun install
 cp .env.example .env.local   # isi GEMINI_API_KEY
-npm run dev                  # http://localhost:3000
+bun dev                      # http://localhost:3000
 ```
 
 `GEMINI_API_KEY` dari [Google AI Studio](https://aistudio.google.com/apikey) (ada free tier).
