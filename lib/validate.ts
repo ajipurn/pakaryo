@@ -11,11 +11,11 @@ export function validateInputs(
   jobDescription?: unknown,
 ): string | null {
   if (typeof cvText !== "string" || !cvText.trim()) return "Teks CV kosong atau gagal dibaca.";
-  if (typeof jobRole !== "string" || !jobRole.trim()) return "Posisi/role target wajib diisi.";
-  if (jobRole.length > MAX_ROLE_CHARS) return `Posisi terlalu panjang (maks ${MAX_ROLE_CHARS} karakter).`;
-  if (cvText.length > MAX_CHARS) return `CV terlalu panjang (maks ${MAX_CHARS} karakter).`;
+  if (typeof jobRole !== "string" || !jobRole.trim()) return "Posisi yang dituju wajib diisi.";
+  if (jobRole.length > MAX_ROLE_CHARS) return `Posisi terlalu panjang (maksimal ${MAX_ROLE_CHARS} karakter).`;
+  if (cvText.length > MAX_CHARS) return `CV terlalu panjang (maksimal ${MAX_CHARS} karakter).`;
   if (typeof jobDescription === "string" && jobDescription.length > MAX_CHARS)
-    return `Deskripsi terlalu panjang (maks ${MAX_CHARS} karakter).`;
+    return `Deskripsi terlalu panjang (maksimal ${MAX_CHARS} karakter).`;
   return null;
 }
 

@@ -10,7 +10,7 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "Pakaryo — Analisis Kecocokan CV",
-  description: "Analisis kecocokan CV dengan lowongan kerja, ditenagai AI. CV kamu tidak disimpan.",
+  description: "Analisis kecocokan CV dengan lowongan kerja menggunakan AI. CV Anda tidak disimpan.",
 };
 
 export default function RootLayout({

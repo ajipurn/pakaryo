@@ -22,17 +22,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const PROVIDER_OPTS: { value: Provider; label: string; hint: string }[] = [
-  { value: "google", label: "Google Gemini", hint: "key diawali AIza…" },
-  { value: "anthropic", label: "Anthropic Claude", hint: "key diawali sk-ant-…" },
-  { value: "openai", label: "OpenAI GPT", hint: "key diawali sk-…" },
+  { value: "google", label: "Google Gemini", hint: "kunci diawali AIza…" },
+  { value: "anthropic", label: "Anthropic Claude", hint: "kunci diawali sk-ant-…" },
+  { value: "openai", label: "OpenAI GPT", hint: "kunci diawali sk-…" },
 ];
 
 const REASON_TEXT: Record<string, string> = {
-  quota: "Kuota demo gratis sudah habis untuk saat ini.",
-  ip: "Kamu sudah mencapai batas analisis harian untuk demo gratis.",
-  global: "Kuota harian demo gratis sudah habis.",
-  nohostkey: "Demo ini belum dikonfigurasi dengan API key.",
-  manual: "Gunakan API key milikmu sendiri.",
+  quota: "Kuota demo gratis telah habis untuk saat ini.",
+  ip: "Anda telah mencapai batas analisis harian untuk demo gratis.",
+  global: "Kuota harian demo gratis telah habis.",
+  nohostkey: "Demo ini belum dikonfigurasi dengan kunci API.",
+  manual: "Gunakan kunci API milik Anda sendiri.",
 };
 
 export function ByokDialog({
@@ -56,10 +56,10 @@ export function ByokDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Pakai API key sendiri</DialogTitle>
+          <DialogTitle>Gunakan Kunci API Sendiri</DialogTitle>
           <DialogDescription>
-            {REASON_TEXT[reason] ?? REASON_TEXT.manual} Key kamu hanya dipakai untuk permintaan ini,
-            tidak pernah disimpan di server.
+            {REASON_TEXT[reason] ?? REASON_TEXT.manual} Kunci API Anda hanya digunakan untuk
+            permintaan ini dan tidak pernah disimpan di server.
           </DialogDescription>
         </DialogHeader>
 
@@ -81,7 +81,7 @@ export function ByokDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="apikey">API key</Label>
+            <Label htmlFor="apikey">Kunci API</Label>
             <Input
               id="apikey"
               type="password"
@@ -99,7 +99,7 @@ export function ByokDialog({
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
             />
-            Ingat key di browser ini (localStorage — jangan dipakai di komputer bersama)
+            Ingat kunci di peramban ini (localStorage — jangan gunakan di komputer bersama)
           </label>
         </div>
 
@@ -108,7 +108,7 @@ export function ByokDialog({
             Batal
           </Button>
           <Button disabled={!apiKey.trim()} onClick={() => onSubmit(provider, apiKey.trim(), remember)}>
-            Analisis dengan key ini
+            Analisis dengan kunci ini
           </Button>
         </DialogFooter>
       </DialogContent>

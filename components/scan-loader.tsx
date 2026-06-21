@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { useGsap } from "@/lib/use-gsap";
 
 const STAGES = [
-  "Membaca CV…",
+  "Membaca CV Anda…",
   "Mencocokkan keahlian…",
   "Menilai pengalaman…",
   "Menyusun hasil…",

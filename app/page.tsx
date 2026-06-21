@@ -80,14 +80,14 @@ export default function Home() {
       setLoading(false);
       setError(
         e instanceof UnsupportedFileError
-          ? "Format file harus PDF atau DOCX."
-          : "Gagal membaca file. Coba file lain.",
+          ? "Format berkas harus PDF atau DOCX."
+          : "Gagal membaca berkas. Silakan coba berkas lain.",
       );
       return;
     }
     if (!cvText) {
       setLoading(false);
-      setError("File tidak ada teksnya (mungkin hasil scan). Coba file lain.");
+      setError("Berkas tidak memuat teks (kemungkinan hasil pindai). Silakan coba berkas lain.");
       return;
     }
 
@@ -160,12 +160,13 @@ export default function Home() {
             Pakaryo
           </h1>
           <p data-hero className="mt-2 max-w-md text-balance text-muted-foreground">
-            Unggah CV, sebut posisi incaran — dapat skor kecocokan yang transparan, ditenagai AI.
+            Unggah CV Anda dan sebutkan posisi yang dituju untuk memperoleh skor kecocokan yang
+            transparan dengan dukungan AI.
           </p>
           <div data-hero className="mt-5 flex flex-wrap justify-center gap-2 print:hidden">
             <Chip icon={ShieldCheck}>CV tidak disimpan</Chip>
-            <Chip icon={Sparkles}>Skor bisa dijelaskan</Chip>
-            <Chip icon={KeyRound}>Pakai key sendiri</Chip>
+            <Chip icon={Sparkles}>Skor dapat dijelaskan</Chip>
+            <Chip icon={KeyRound}>Kunci API sendiri</Chip>
           </div>
         </header>
 
@@ -200,7 +201,7 @@ export default function Home() {
         )}
 
         <footer className="mt-14 text-center text-xs text-muted-foreground print:hidden">
-          CV kamu tidak pernah disimpan di server · Open source (AGPL-3.0)
+          CV Anda tidak pernah disimpan di server · Sumber terbuka (AGPL-3.0)
         </footer>
       </main>
 

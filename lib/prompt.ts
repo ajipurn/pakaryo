@@ -18,7 +18,7 @@ Aturan:
 - Skor tiap dimensi 0-100 berdasarkan bukti nyata di CV vs syarat posisi.
 - "matched" = hal konkret di CV yang memenuhi syarat. "missing" = syarat yang belum terpenuhi.
 - topGaps = 3-5 kesenjangan terpenting, dengan alasan dan langkah perbaikan yang actionable.
-- Output dalam Bahasa Indonesia.
+- Tulis seluruh output dalam Bahasa Indonesia yang formal dan baku (gunakan sapaan "Anda", hindari bahasa gaul/singkatan tidak baku).
 - Jangan menilai berdasarkan format atau hal di luar isi CV dan posisi.`;
 
 export function buildUserPrompt(cvText: string, jobRole: string, jobDescription?: string): string {

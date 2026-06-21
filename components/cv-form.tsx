@@ -78,7 +78,7 @@ export function CvForm({
         <CardContent className="space-y-7 p-6 sm:p-8">
         {/* Upload */}
         <div className="space-y-2.5">
-          <Label className="text-sm font-semibold">CV kamu</Label>
+          <Label className="text-sm font-semibold">CV Anda</Label>
           {file ? (
             <div data-filechip className="flex items-center gap-3 rounded-2xl border bg-muted/40 p-4">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -94,7 +94,7 @@ export function CvForm({
                 type="button"
                 onClick={() => setFile(null)}
                 className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                aria-label="Hapus file"
+                aria-label="Hapus berkas"
               >
                 <X className="size-4" />
               </button>
@@ -120,9 +120,9 @@ export function CvForm({
               <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                 <UploadCloud className="size-6" />
               </span>
-              <span className="text-sm font-medium">Tarik & lepas, atau klik untuk pilih file</span>
+              <span className="text-sm font-medium">Seret dan lepas berkas, atau klik untuk memilih</span>
               <span className="text-xs text-muted-foreground">
-                PDF atau DOCX · diproses di browser, tidak diunggah ke server
+                PDF atau DOCX · diproses di peramban, tidak diunggah ke server
               </span>
             </button>
           )}
@@ -160,7 +160,7 @@ export function CvForm({
             </Label>
             <Textarea
               id="desc"
-              placeholder="Tempel deskripsi lowongan untuk hasil yang lebih akurat…"
+              placeholder="Tempelkan deskripsi lowongan agar hasil lebih akurat…"
               className="min-h-32 resize-y"
               maxLength={MAX_CHARS}
               value={jobDescription}
@@ -173,7 +173,7 @@ export function CvForm({
             onClick={() => setShowDesc(true)}
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
-            <Plus className="size-4" /> Tambah deskripsi lowongan (opsional)
+            <Plus className="size-4" /> Tambahkan deskripsi lowongan (opsional)
           </button>
         )}
 
@@ -193,14 +193,14 @@ export function CvForm({
           <p className="text-center text-xs text-muted-foreground">
             {byokActive ? (
               <>
-                Pakai key sendiri ({byokLabel}) ·{" "}
+                Menggunakan kunci API sendiri ({byokLabel}) ·{" "}
                 <button className="underline underline-offset-2" onClick={onClearKey}>
                   hapus
                 </button>
               </>
             ) : (
               <button className="underline underline-offset-2" onClick={onUseOwnKey}>
-                Pakai API key sendiri
+                Gunakan kunci API sendiri
               </button>
             )}
           </p>

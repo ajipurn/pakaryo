@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json({ error: "Body tidak valid." }, { status: 400 });
+    return NextResponse.json({ error: "Permintaan tidak valid." }, { status: 400 });
   }
 
   const { cvText, jobRole, jobDescription, provider, apiKey } = body;
@@ -42,11 +42,11 @@ export async function POST(req: Request) {
   const usingByok = !!apiKey;
   if (usingByok) {
     if (!provider || !PROVIDERS.includes(provider)) {
-      return NextResponse.json({ error: "Provider tidak valid." }, { status: 400 });
+      return NextResponse.json({ error: "Penyedia tidak valid." }, { status: 400 });
     }
     if (!validKeyFormat(provider, apiKey!)) {
       return NextResponse.json(
-        { error: "Format API key tidak sesuai provider." },
+        { error: "Format kunci API tidak sesuai dengan penyedia." },
         { status: 400 },
       );
     }
@@ -83,8 +83,8 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error: usingByok
-          ? "Gagal memanggil model dengan key kamu. Cek key/kuota."
-          : "Analisis gagal. Coba lagi.",
+          ? "Gagal memanggil model dengan kunci API Anda. Periksa kunci atau kuota Anda."
+          : "Analisis gagal. Silakan coba lagi.",
       },
       { status: 500 },
     );
